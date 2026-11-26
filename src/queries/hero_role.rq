@@ -1,0 +1,11 @@
+PREFIX dl: <http://deadlock-guide.org/deadlock#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?role ?roleName
+WHERE {
+  ?hero a dl:Hero ;
+        dl:name|skos:altLabel ?labelX ;
+        dl:hasRole ?role .
+  FILTER(LCASE(STR(?labelX)) = LCASE("X"))
+  OPTIONAL { ?role dl:name ?roleName . }
+}

@@ -1,0 +1,56 @@
+Generate a Python script that creates an ontology in .ttl, that has the following schema:
+
+    dl:Ability(dl:usesStat, dl:usesStatusEffect, dl:countersStat, dl:countersStatusEffect; dl:name)
+    dl:GameStage(;dl:name, dl:stageBeginTime, dl:stageEndTime)
+    dl:Hero(dl:favoredItem, dl:hasRole, dl:hasAbility; dl:name, dl:playstyle)
+    dl:Item(dl:usesStat, dl:usesStatusEffect, dl:countersStat, dl:countersStatusEffect, dl:recommendedStage, dl:buildsTo, dl:BuildsFrom; dl:price, dl:tier, dl:name, dl:category)
+    dl:MapEntity(;dl:name)
+    dl:Role(dl:strongAgainstRole, dl:weakAgainstRole, dl:strongInStage; dl:name)
+    dl:Situation(;dl:name)
+    dl:Strategy(dl:applicableInSituation, dl:RecommendedRole, dl:RecommendedStage, dl:targetsEntity; dl:name)
+    dl:GeneralMatchup(dl:atAdvantage, dl:atDisadvantage; dl:matchupQuality)
+    dl:Synergy(dl:hasHero; dl:synergyQuality)
+    dl:LaneMatchup(dl:atAdvantage, dl:atDisadvantage; dl:matchupQuality)
+    dl:TeamComp(dl:hasHero; dl:teamCompQuality)
+    dl:Stat(;dl:name)
+    dl:StatusEffect(;dl:name, dl:isBuff, dl:description)
+
+Properties before ';' are object properties, after them come the data properties. You can find ranges and domains in the linked constants.py file. The generate_ontology.py file
+will help you get started.
+
+Tools:
+Use Deadlock API for the following:
+    Hero data and hero item data: https://api.deadlock-api.com/v1/assets/heroes
+    Ability and Item data: 'https://api.deadlock-api.com/v1/assets/items/{id_or_class_name}' (class name is 'ability' for abilities and 'upgrade' for items)
+    Hero matchups: 'https://api.deadlock-api.com/v1/analytics/hero-counter-stats?game_mode=normal&min_unix_timestamp=1792713600&same_lane_filter=true&min_matches=20'
+    Hero synergies: 'https://api.deadlock-api.com/v1/analytics/hero-synergy-stats?game_mode=normal&min_unix_timestamp=1792713600&same_lane_filter=true&min_matches=20'
+    Lane matchups: 'https://api.deadlock-api.com/v1/analytics/lane-matchup-stats?game_mode=normal&min_unix_timestamp=1792713600&sample_time_s=900&min_matches=20'
+    Team compositions: 'https://api.deadlock-api.com/v1/analytics/hero-comb-stats?game_mode=normal&min_unix_timestamp=1792713600&min_matches=20&comb_size=6'
+
+
+Rules
+    1. Use the simplest and cleanest method possible to solve this.
+    2. USe the constants.py file in the script, expand it if needed, but do not modify what is currently in there!
+    3. You can rewrite the whole script if you want this is justa starting point.
+    4. Sometimes dictionaries  are used in constants.py to store entity names. The key is what the entity should be called, the list after it should be added as skos:altLabel-s!
+    5. You have to create a dictionary (in constants.py) for which stats / status effects counter which stats and status effects and use these values when determining
+       dl:usesStat, dl:usesStatusEffect, dl:countersStat and dl:countersStatusEffect properties.
+    6. Check for generic abilities, items and heroes. Do not include those.
+    7. Think before you begin the task. If something isn't clear, do not do anything and ask for clarification.
+    8. Calculating matchup, synergy qualities is based on the winrate:
+        - from 49% = "Even"
+        - 51% and above = "Good"
+        - below these values the hero in advantage has a disadvantage, so the roles should be switched
+    9. Calculating teamCompQuality is also based on the winrate:
+        - below 46% = "Bad"
+        - 47% - 50% = "Even"
+        - 51% and above = "Good"
+    10. Get hero role type from the field "hero_type".
+    11. Get hero playstyle from the field "playstyle".
+    12. Recommended hero items are under the field "popular items". Ignore recommended stages and timestamps when reading this.
+    13. usesStat and usesStatusEffect should be detected by keyword-matching ability/item descriptions and property keys from the API.
+    14. Buffs and debuffs are stored in a separate dictionary in constants.py
+    15. the ontology should use the exact property names in constants.py
+    16. This is how to identify generic abilities and heroes:
+        - A generic heroe is named like TrainingDummy or GenericPerson. Also exclude SilverTransformed
+        - A generic ability is like: the ability to zipline or climb a rope or pick up items

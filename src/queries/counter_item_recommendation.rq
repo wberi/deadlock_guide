@@ -1,0 +1,14 @@
+PREFIX dl: <http://deadlock-guide.org/deadlock#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?item ?itemName
+WHERE {
+  ?target dl:name|skos:altLabel ?targetLabel .
+  FILTER(LCASE(STR(?targetLabel)) = LCASE("X"))
+
+  ?target (dl:hasAbility*/(dl:usesStat|dl:usesStatusEffect))? ?counteredMechanic .
+
+  ?item a dl:Item ;
+        (dl:countersStat|dl:countersStatusEffect) ?counteredMechanic .
+  OPTIONAL { ?item dl:name ?itemName . }
+}

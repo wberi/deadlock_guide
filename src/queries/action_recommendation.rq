@@ -1,0 +1,11 @@
+PREFIX dl: <http://deadlock-guide.org/deadlock#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+ASK WHERE {
+  ?strategy a dl:Strategy ;
+            dl:name|skos:altLabel ?labelX ;
+            (dl:applicableInSituation|dl:recommendedStage) ?condition .
+  ?condition dl:name|skos:altLabel ?labelY .
+  FILTER(LCASE(STR(?labelX)) = LCASE("X"))
+  FILTER(LCASE(STR(?labelY)) = LCASE("Y"))
+}

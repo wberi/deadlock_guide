@@ -1,0 +1,16 @@
+PREFIX dl: <http://deadlock-guide.org/deadlock#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT
+DISTINCT ?uri ?label
+WHERE {
+    ?uri a owl:Class .
+    FILTER (STRSTARTS(STR(?uri), STR(dl:)))
+    OPTIONAL {
+        VALUES ?labelProp {
+            dl:name rdfs:label skos:altLabel
+        } ?uri ?labelProp ?label .
+    }
+}

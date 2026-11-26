@@ -1,0 +1,14 @@
+PREFIX dl: <http://deadlock-guide.org/deadlock#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT
+DISTINCT ?entity ?type ?label
+WHERE {
+    VALUES ?labelProp {
+        dl:name rdfs:label skos:altLabel
+    } ?entity a ?type ;
+    ?labelProp ?label .
+    FILTER (STRSTARTS(STR(?entity), STR(dl:)))
+    FILTER (STRSTARTS(STR(?type), STR(dl:)))
+}
