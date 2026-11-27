@@ -1,6 +1,6 @@
 <div align="center">
 
-  <h1>Deadlock Startegy Guide</h1>
+  <h1>Deadlock Strategy Guide</h1>
   
   <p>
     LLM, NLP és ontológia alapú asszisztens a Deadlock című videójátékhoz.
