@@ -4,7 +4,9 @@ from rdflib.plugins.sparql.parser import parseQuery
 import chatmodel
 from query_cache import QueryItem, QueryCache
 from utils import MAX_ATTEMPTS, QUERY_LIMIT
-from nlp_pipeline import extract_unmapped_terms, mask_entities
+from nlp_pipeline import extract_unmapped_terms, mask_entities, extract_entities
+import json
+from utils import BASE_URL, BASE_DIR, load_text
 
 #call LLM to translate natural language to SPARQL
 def generate_sparql(
@@ -202,3 +204,35 @@ def try_execute_sparql(
     cache.add_item(QueryItem(question, query))
 
     return result
+
+#get SPARQL results and call LLM to turn it into readable text
+def answer_question(
+        client: chatmodel.ChatModel,
+        nlp,
+        graph: rdflib.Graph,
+        cache: QueryCache,
+        valid_names,
+        schema_summary,
+        answ_prompt: str,
+        query_prompt: str,
+        question: str
+    ):
+    #get entities
+    entities = extract_entities(nlp, question)
+
+    #get query result
+    query_result = try_execute_sparql(client, graph, valid_names, nlp, entities, cache, schema_summary, query_prompt, question)
+
+    #create user prompt
+    user_prompt = f"""
+    ### QUESTION: {question}
+    ### QUERY RESULTS: {query_result}
+    """
+
+    messages = [
+        {"role": "system", "content": answ_prompt},
+        {"role": "user", "content": user_prompt},
+    ]
+
+    response = client.generate_answer(messages)
+    return response

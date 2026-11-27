@@ -1,45 +1,20 @@
 import json
 import time
-import rdflib
+import streamlit as st
 import chatmodel
 from query_cache import QueryItem, QueryCache
 from utils import BASE_URL, BASE_DIR, load_text
-from nlp_pipeline import load_kb_and_nlp, extract_entities, correct_entities
-from sparql import get_valid_names, try_execute_sparql
+from nlp_pipeline import load_kb_and_nlp, correct_entities
+from sparql import get_valid_names, answer_question
 
-#get SPARQL results and call LLM to turn it into readable text
-def answer_question(
-        client: chatmodel.ChatModel,
-        nlp,
-        graph: rdflib.Graph,
-        cache: QueryCache,
-        valid_names,
-        schema_summary,
-        answ_prompt: str,
-        query_prompt: str,
-        question: str
-    ):
-    #get entities
-    entities = extract_entities(nlp, question)
+st.set_page_config(
+    page_title="Deadlock Strategy Guide",
+    page_icon="assets/deadlock_logo.png",
+    layout="centered",
+)
 
-    #get query result
-    query_result = try_execute_sparql(client, graph, valid_names, nlp, entities, cache, schema_summary, query_prompt, question)
-
-    #create user prompt
-    user_prompt = f"""
-    ### QUESTION: {question}
-    ### QUERY RESULTS: {query_result}
-    """
-
-    messages = [
-        {"role": "system", "content": answ_prompt},
-        {"role": "user", "content": user_prompt},
-    ]
-
-    response = client.generate_answer(messages)
-    return response
-
-if __name__ == "__main__":
+#init app reqs
+def init_pipeline():
     #load graph, pipeline, valid names
     kb_graph, nlp_pipeline = load_kb_and_nlp("./ontology/deadlock_kb.ttl")
     valid_names = get_valid_names(kb_graph)
@@ -63,24 +38,77 @@ if __name__ == "__main__":
     answer_prompt = load_text(BASE_DIR / "prompts" / "answer_system_prompt.txt")
     query_prompt = load_text(BASE_DIR / "prompts" / "query_system_prompt.txt")
 
-    #main loop
-    while True:
-        question = input("> ")
+    return (
+        kb_graph,
+        nlp_pipeline,
+        valid_names,
+        schema_summary,
+        cache,
+        client,
+        answer_prompt,
+        query_prompt
+    )
 
-        if(question == "exit"):
-            print("Bye!")
-            break
+#define and declare vars
+(
+    kb_graph,
+    nlp_pipeline,
+    valid_names,
+    schema_summary,
+    cache,
+    client,
+    answer_prompt,
+    query_prompt,
+) = init_pipeline()
 
-        start = time.time()
-        
-        try:
-            answer = answer_question(client, nlp_pipeline, kb_graph, cache, valid_names, schema_summary, answer_prompt, query_prompt, correct_entities(nlp_pipeline, question))
-        except Exception as exc:
-            print(f"Error: {exc}")
-            continue
+#title
+st.image("assets/deadlock_title.png")
+st.title("Strategy Guide")
 
-        print(answer)
+#store avatars
+AVATARS = {
+    "user": "assets/user_icon.png",
+    "bot": "assets/bot_icon.png",
+}
 
-        end = time.time()
-        length = end - start
-        print("Answer took %.2f seconds!" %(length))
+#load chat history
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+#render conversation
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"], avatar=AVATARS[msg["role"]]):
+        st.markdown(msg["content"])
+        if "elapsed" in msg:
+            st.caption(f"Answered in {msg['elapsed']:.2f}s")
+
+#new user input
+if prompt := st.chat_input("Ask a question about Deadlock..."):
+    st.session_state.messages.append({"role": "user", "content": prompt})
+    with st.chat_message("user", avatar=AVATARS["user"]):
+        st.markdown(prompt)
+
+    with st.chat_message("assistant", avatar=AVATARS["bot"]):
+        with st.spinner("Asking the patrons..."):
+            start = time.time()
+            try:
+                normalized_question = correct_entities(nlp_pipeline, prompt)
+                answer = answer_question(
+                    client,
+                    nlp_pipeline,
+                    kb_graph,
+                    cache,
+                    valid_names,
+                    schema_summary,
+                    answer_prompt,
+                    query_prompt,
+                    normalized_question,
+                )
+                elapsed = time.time() - start
+                st.markdown(answer)
+                st.caption(f"Answered in {elapsed:.2f}s")
+                st.session_state.messages.append(
+                    {"role": "assistant", "content": answer, "elapsed": elapsed}
+                )
+            except Exception as exc:
+                st.error(f"Error: {exc}")

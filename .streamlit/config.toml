@@ -1,0 +1,26 @@
+[theme]
+base = "dark"
+primaryColor = "#72947f"
+backgroundColor = "#222021"
+secondaryBackgroundColor = "#262730"
+textColor = "#efdebf"
+font = "ValveOccult"
+
+[server]
+enableStaticServing = true
+port = 8501
+
+[client]
+toolbarMode = "minimal"
+
+[[theme.fontFaces]]
+family = "ValveOccult"
+url = "app/static/ValveOccult-SemiBold.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "ValveOccult"
+url = "app/static/ValveOccult-SemiBold.woff2"
+weight = 600
+style = "normal"
