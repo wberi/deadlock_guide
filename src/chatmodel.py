@@ -9,7 +9,7 @@ class ChatModel:
         self.client = httpx.Client(timeout=60.0)
 
     #make a call to the llm
-    def call(self, model: str, messages: list[dict], temperature: float, max_tokens: int) -> str:
+    def call(self, model: str, messages: list[dict], temperature: float) -> str:
         payload = {
             "model": model,
             "messages": messages,
@@ -17,7 +17,6 @@ class ChatModel:
             "think": False, #disable thinking for faster answers
             "options": {
                 "temperature": temperature, #set temperature to limit creativity
-                "num_predict": max_tokens, #set max tokens to avoid overcomplication
             },
         }
 
@@ -28,8 +27,8 @@ class ChatModel:
     
     #query call (low temp for more deterministic answers)
     def generate_query(self, messages: list[dict]) -> str:
-        return self.call(BASE_MODEL, messages, temperature=0.1, max_tokens=512)
+        return self.call(BASE_MODEL, messages, temperature=0.2)
     
     #answer call (higher temp for more creative answers)
     def generate_answer(self, messages: list[dict]) -> str:
-        return self.call(BASE_MODEL, messages, temperature=0.7, max_tokens=256)
+        return self.call(BASE_MODEL, messages, temperature=0.7)

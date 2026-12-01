@@ -191,6 +191,7 @@ def try_execute_sparql(
             feedback = f"The query failed during execution: {exc}"
             continue
 
+    print(query)
     #confirm no results (this can be a valid answer!)
     if result is None or (not ask_type and len(result) == 0):
         return "There are no results for this query."
@@ -219,6 +220,7 @@ def answer_question(
     ):
     #get entities
     entities = extract_entities(nlp, question)
+    print(entities)
 
     #get query result
     query_result = try_execute_sparql(client, graph, valid_names, nlp, entities, cache, schema_summary, query_prompt, question)

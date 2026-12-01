@@ -68,7 +68,7 @@ st.title("Strategy Guide")
 #store avatars
 AVATARS = {
     "user": "assets/user_icon.png",
-    "bot": "assets/bot_icon.png",
+    "assistant": "assets/bot_icon.png",
 }
 
 #load chat history
@@ -88,11 +88,12 @@ if prompt := st.chat_input("Ask a question about Deadlock..."):
     with st.chat_message("user", avatar=AVATARS["user"]):
         st.markdown(prompt)
 
-    with st.chat_message("assistant", avatar=AVATARS["bot"]):
+    with st.chat_message("assistant", avatar=AVATARS["assistant"]):
         with st.spinner("Asking the patrons..."):
             start = time.time()
             try:
                 normalized_question = correct_entities(nlp_pipeline, prompt)
+                print(normalized_question)
                 answer = answer_question(
                     client,
                     nlp_pipeline,

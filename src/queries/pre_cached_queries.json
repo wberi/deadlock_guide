@@ -1,22 +1,22 @@
 [
   {
-    "question": "What items counter HERO?",
+    "question": "What items are effective against HERO?",
     "query_path": "counter_item_recommendation.rq"
   },
   {
-    "question": "Who counters HERO?",
+    "question": "Which hero counters HERO?",
     "query_path": "hero_counters.rq"
   },
   {
-    "question": "Role of HERO?",
+    "question": "What role does HERO serve?",
     "query_path": "hero_role.rq"
   },
   {
-    "question": "What should I buy for HERO?",
+    "question": "What items are recommended for HERO?",
     "query_path": "item_recommendation.rq"
   },
   {
-    "question": "Is HERO against HERO a good matchup?",
+    "question": "How does HERO perform against HERO?",
     "query_path": "matchup_quality.rq"
   },
   {
@@ -24,7 +24,7 @@
     "query_path": "synergy_quality.rq"
   },
   {
-    "question": "Should I do STRATEGY while SITUATION?",
+    "question": "Is STRATEGY advisable in SITUATION?",
     "query_path": "action_recommendation.rq"
   }
 ]

@@ -7,20 +7,13 @@ WHERE {
          dl:name|skos:altLabel ?labelX .
   FILTER(LCASE(STR(?labelX)) = LCASE("X"))
 
-  VALUES ?matchupType { dl:GeneralMatchup dl:LaneMatchup }
+  VALUES ?matchupType { dl:GeneralMatchup }
 
   {
     ?matchup a ?matchupType ;
              dl:atAdvantage ?counterHero ;
              dl:atDisadvantage ?heroX ;
              dl:matchupQuality "Good" .
-  }
-  UNION
-  {
-    ?matchup a ?matchupType ;
-             dl:atAdvantage ?heroX ;
-             dl:atDisadvantage ?counterHero ;
-             dl:matchupQuality "Bad" .
   }
   OPTIONAL { ?counterHero dl:name ?counterHeroName . }
 }
